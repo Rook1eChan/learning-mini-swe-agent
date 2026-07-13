@@ -8,7 +8,8 @@
 git仓库已经创建完成并关联到github。只需要在根目录cmd输入"./update"即可完成push。
 
 #### .env
-敏感信息记录在.env中，如API KEY。
+敏感信息记录在.env中，如API KEY、GITHUB_TOKEN。
+
 .env包括
 
 - LLM_API_KEY
@@ -23,10 +24,15 @@ git仓库已经创建完成并关联到github。只需要在根目录cmd输入".
 实现各种厂商的模型调用类。使用chat方法对话。
 
 #### default.py
-实现一个无交互的agent。负责管理message，while true循环（调用LLM，调用env）。只能执行一个任务。
+DefaultAgent: 无交互agent。query(调用LLM)→execute(调用env)→format_observation(组装tool结果)→save(写result.json)循环。
+累计 model_cost(token消耗) 和 model_calls(调用次数)，exit 时保存结构化结果(messages/cost/calls/config)。
 
 #### environment.py
-执行命令的环境。负责执行命令，收集成功/失败/exit的信息。
+LocalEnvironment: execute() 调用 _run() 执行bash，统一异常转结构化output。
+_check_finished() 检测 COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT 则 raise Submitted 终止任务。
 
 #### run.py
 加载model、environment，组装到agent里。
+
+#### exceptions.py
+报错类型。
