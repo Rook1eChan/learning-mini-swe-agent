@@ -1,0 +1,29 @@
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+virtualenv/
+site-packages/
+*.egg-info/
+*.egg
+dist/
+build/
+eggs/
+*.whl
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+tmp/
