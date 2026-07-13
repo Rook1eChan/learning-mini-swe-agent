@@ -9,3 +9,7 @@ class InterruptAgentFlow(Exception):
 
 class Submitted(InterruptAgentFlow):
     """任务正常完成：环境检测到 COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT 时抛出"""
+
+class CostExceeded(InterruptAgentFlow):
+
+class StepExceeded(InterruptAgentFlow):

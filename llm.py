@@ -39,6 +39,7 @@ class BailianModel:
             self.extra_body["enable_thinking"] = enable_thinking
 
     def chat(self, messages: list[dict]) -> dict:
+        """调用一次LLM"""
         response = self._client.chat.completions.create(
             model=self.config.model_name,
             messages=messages,

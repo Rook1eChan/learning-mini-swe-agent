@@ -47,6 +47,8 @@ class DefaultAgent:
         self.messages: List[dict] = []
         self.model = model
         self.env = env
+        self.model_cost = {"input_tokens": 0, "cached_tokens": 0, "reasoning_tokens": 0, "output_tokens": 0}
+        self.model_calls = 0
 
     def add_messages(self, *messages: dict) -> list[dict]:
         """将一个或多个消息加入messages列表"""
@@ -73,6 +75,7 @@ class DefaultAgent:
             try:
                 self.step()
             except InterruptAgentFlow as e:
+                # 接收Submitted等
                 self.add_messages(*e.messages)
 
             # 保存轨迹
@@ -86,16 +89,23 @@ class DefaultAgent:
                 
     def step(self):
         """每一步，先问大模型，再行动"""
-        return self.execute_actions(self.query())
+        self.execute_actions(self.query())
     
     def query(self) -> list[str]:
         response = self.model.chat(self.messages)
         tool_calls = response["tool_calls"]
-        # assistant message必须要有三个字段
+
+        cost = response.get("cost")
+        if cost:
+            for k in self.model_cost:
+                self.model_cost[k] += cost.get(k, 0)
+        self.model_calls += 1
+
         message = {
             "role": "assistant",
             "content": response["message"],
-            "tool_calls": tool_calls
+            "tool_calls": tool_calls,
+            "extra": {"cost": cost},
         }
         self.add_messages(message)
         
@@ -117,7 +127,14 @@ class DefaultAgent:
         outputs = [self.env.execute(action) for action in actions]
         self.add_messages(*self.format_observation(actions, outputs))
     
-    def format_observation(self, actions, outputs):
+    def format_observation(self, actions, outputs) -> list[dict]:
+        # 模型有可能在最初不调用工具而是把命令写到message里，需要给予提醒
+        if not actions:
+            return [{
+                "role": "user",
+                "content": "You did not call any tool in the previous turn. You should call a tool."
+            }]
+
         not_executed = {"output": "", "return_code": -1,  "exception_info": "action was not executed"}
         # 可能中途submit导致有命令未执行
         padded_outputs = outputs + [not_executed] * (len(actions) - len(outputs))
@@ -138,16 +155,36 @@ class DefaultAgent:
             results.append(result)
         return results
 
-    def save(self, filename="traj.json"):
+    def save(self, filename="result.json"):
         if self.config.save_path is None:
             return
         save_dir = Path(self.config.save_path)
         save_dir.mkdir(parents=True, exist_ok=True)
+
+        last_msg = self.messages[-1] if self.messages else {}
+        if last_msg.get("role") == "exit":
+            extra = last_msg.get("extra", {})
+            exit_status = extra.get("exit_status")
+            submission = extra.get("submission")
+        else:
+            exit_status = None
+            submission = None
+
+        data = {
+            "messages": self.messages,
+            "model_cost": self.model_cost,
+            "model_calls": self.model_calls,
+            "exit_status": exit_status,
+            "submission": submission,
+            "config": {
+                "agent": self.config.model_dump(),
+                "model": self.model.config.model_dump(),
+                "environment": self.env.config.model_dump(),
+            },
+        }
+
         with open(save_dir / filename, "w", encoding="utf-8") as f:
-            json.dump(self.messages, f, ensure_ascii=False, indent=2)
-
-
-
+            json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":

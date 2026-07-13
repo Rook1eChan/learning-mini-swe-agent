@@ -59,6 +59,7 @@ class LocalEnvironment:
         lines = output.get("output", "").lstrip().splitlines(keepends=True)
         if lines and lines[0].strip() == "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT" and output["return_code"] == 0:
             submission = "".join(lines[1:])  # 第一行之后的内容
+            # Submitted一直raise到主循环的except接收
             raise Submitted(
                 {
                     "role": "exit",
