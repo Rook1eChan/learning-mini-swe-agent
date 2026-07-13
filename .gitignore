@@ -27,3 +27,7 @@ eggs/
 *.temp
 .cache/
 tmp/
+
+# 自定义脚本
+update
+push
