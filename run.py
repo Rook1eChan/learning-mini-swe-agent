@@ -1,6 +1,7 @@
 from llm import BailianModel
 from environment import LocalEnvironment
 from default import DefaultAgent
+from interactive import InteractiveAgent
 
 BASH_TOOL = {
     "type": "function",
@@ -24,8 +25,9 @@ model = BailianModel(tools=[BASH_TOOL])
 
 env = LocalEnvironment()
 
-agent = DefaultAgent(model, env)
+# agent = DefaultAgent(model, env)
+agent = InteractiveAgent(model, env)
 
-task = "写一个汉诺塔示例py文件"
+task = "写一个3层汉诺塔示例py文件"
 
 agent.run(task)

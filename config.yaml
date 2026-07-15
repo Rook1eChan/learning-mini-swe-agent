@@ -1,5 +1,8 @@
 agent:
   save_path: ./
+  whitelist: 
+    - "ls .*"
+    - "pwd"
   system_template: |
     You are a helpful assistant that can interact with a computer.
   instance_template: |
@@ -117,7 +120,7 @@ agent:
       {%- if output.exception_info %}, "exception_info": {{ output.exception_info | tojson }}{% endif %}
     }
     {%- endif -%}
-    
+  mode: confirm
 model:
   model_name: qwen3.6-flash
   base_url: https://dashscope.aliyuncs.com/compatible-mode/v1

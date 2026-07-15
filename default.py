@@ -8,15 +8,13 @@ import yaml
 from jinja2 import Environment, StrictUndefined
 from pathlib import Path
 from typing import List, Dict
-from dotenv import load_dotenv
 from rich.console import Console
 from exceptions import InterruptAgentFlow
 
-load_dotenv()
 console = Console()
 
 
-class AgentConfig(BaseModel):
+class DefaultAgentConfig(BaseModel):
     # 使用pydantic的BaseModel构建参数类
     # 类内预先设置参数名和类型，解包自动匹配参数并进行类型校验
     system_template: str
@@ -25,13 +23,13 @@ class AgentConfig(BaseModel):
     save_path: str | None = None
 
 
-def load_config(path: str) -> AgentConfig:
+def load_config(path: str) -> DefaultAgentConfig:
     # Path(文件路径: str).read_text(encoding="utf-8") -> str，一种把文件读取为字符串的方法
     # yaml.safe_load(str | file)，将字符串或文件加载为字典
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     
     # 使用pydantic，将yaml类解包，把yaml字典自动转化为类，便于操作
-    return AgentConfig(**data["agent"])
+    return DefaultAgentConfig(**data["agent"])
 
 def render_template(template: str, template_vars: dict):
     env = Environment(undefined=StrictUndefined)
@@ -55,13 +53,7 @@ class DefaultAgent:
         # "*"表示收集多个位置参数。函数形参，调用时的传参前面要加星号。
         # extend是将可迭代对象里面的东西依次加入list，append是将对象整体插入
         self.messages.extend(messages)
-        for msg in messages:
-            role, content = msg.get("role"), msg.get("content")
-            if role == "assistant":
-                console.print(f"\n[red][bold]AGENT[/bold]\n", end="", highlight=False)
-            else:
-                console.print(f"\n[bold green]{role.capitalize()}[/bold green]\n", end="", highlight=False)
-            console.print(content, highlight=False, markup=False)
+        return list(messages)
         
     def run(self, task: str = ""):
         """主循环，反复调用step()直到exit。DefaultAgent只能执行一个任务，结束就整个程序结束"""
@@ -75,9 +67,9 @@ class DefaultAgent:
             try:
                 self.step()
             except InterruptAgentFlow as e:
-                # 接收Submitted等
+                # 接收Submitted等“信号”。raise可以一次穿透多级调用，比return方便。
                 self.add_messages(*e.messages)
-
+            
             # 保存轨迹
             finally:
                 self.save()
