@@ -1,5 +1,5 @@
 class InterruptAgentFlow(Exception):
-    """中断agent循环的基类异常。messages会被追加到对话历史作为退出信号"""
+    """用户自定error的基类。出错信息保存到messages参数"""
 
     def __init__(self, *messages: dict):
         # “*”表示收集多个位置参数，打包成元组
@@ -18,3 +18,6 @@ class StepExceeded(InterruptAgentFlow):
 
 class UserInterruption(InterruptAgentFlow):
     """用户中断（如 Ctrl+C 或用户拒绝命令）"""
+
+class FormatError(InterruptAgentFlow):
+    """解析LLM回复出错"""

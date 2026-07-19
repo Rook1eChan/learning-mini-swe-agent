@@ -49,6 +49,7 @@ class BailianModel:
 
         data = response.model_dump()
         msg = data["choices"][0]["message"]
+        finish_reason = data["choices"][0].get("finish_reason")
         usage = data.get("usage") or {}
 
         reasoning_tokens = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
@@ -59,6 +60,7 @@ class BailianModel:
             "message": msg.get("content") or "",
             "reasoning_content": msg.get("reasoning_content") or "",
             "tool_calls": msg.get("tool_calls"),
+            "finish_reason": finish_reason,
             "cost": {
                 "input_tokens": usage.get("prompt_tokens", 0),  # 输入
                 "cached_tokens": cached_tokens,  # 命中

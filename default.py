@@ -84,6 +84,7 @@ class DefaultAgent:
         self.execute_actions(self.query())
     
     def query(self) -> list[str]:
+        """调用一次大模型，返回模型调用的工具列表"""
         response = self.model.chat(self.messages)
         tool_calls = response["tool_calls"]
 
