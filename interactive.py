@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Literal, List, Dict
 from rich.console import Console
 from rich.rule import Rule
+from rich.panel import Panel
+from rich.box import ROUNDED
 from prompt_toolkit import prompt as get_input
 from pydantic import BaseModel
 from jinja2 import Environment, StrictUndefined
@@ -29,7 +31,7 @@ class InteractiveAgentConfig(BaseModel):
     mode: Literal["yolo", "confirm"] = "confirm"
     whitelist: list[str] = []
     only_one_task: bool = False
-
+    
 
 def load_config(path: str) -> InteractiveAgentConfig:
     """从yaml加载参数"""
@@ -62,12 +64,12 @@ class InteractiveAgent:
         return list(messages)
 
 
-    def step(self):
-        console.print(Rule())
-        self.execute_actions(self.query())
-        # 接受用户打断
-
     def run(self, task: str = ""):
+        console.print("\n[bold cyan]CODING AGENT[/bold cyan]\n")
+
+        if not task:
+            task = self.ask_user("[bold yellow]Enter task:\n>[/bold yellow] ").strip()
+
         self.messages = [
             {"role": "system", "content": self.config.system_template},
             {"role": "user", "content": render_template(self.config.instance_template, {"task": task, **platform.uname()._asdict()})}
@@ -82,7 +84,10 @@ class InteractiveAgent:
                         self.add_messages(*e.messages)
                         break
                     else:
-                        text = "[bold yellow]Task finished.[/bold yellow] [bold yellow]>[/bold yellow] "
+                        text = (
+                            "[bold yellow]Task finished.[/bold yellow]\n"
+                            "[bold yellow]>[/bold yellow] "
+                        )
                         user_input = self.ask_user(text).strip()
                         self.add_messages({"role": "user", "content": f"该任务已成功结束。下一个任务：{user_input}"})
                 else:
@@ -90,6 +95,16 @@ class InteractiveAgent:
             finally:
                 self.save()
 
+    def step(self):
+        try:
+            self.execute_actions(self.query())
+        # 接受用户打断
+        except KeyboardInterrupt:
+            response = self.ask_user("\n[bold yellow]Interrupted.[/bold yellow] "
+                "\n[bold yellow]>[/bold yellow]")
+            self.add_messages({"role": "user", "content": response})
+        console.print(Rule())
+    
     def query(self) -> list[dict]:
         response = self.model.chat(self.messages)
         tool_calls = response["tool_calls"]
@@ -184,15 +199,16 @@ class InteractiveAgent:
 
 
     def ask_user(self, text) -> str:
+        """输出text询问用户，接受回复。如果是斜杠指令，更改模式后继续提问"""
         console.print(text, end="")
         user_input = get_input()
         if user_input in self._MODE_COMMANDS_MAPPING:
             if self.config.mode == self._MODE_COMMANDS_MAPPING[user_input]:
-                return self.ask_user(
-                    f"[bold red]Already in {self.config.mode} mode.[/bold red]\n{text}"
-                )
-            self.config.mode = self._MODE_COMMANDS_MAPPING[user_input]
-            console.print(f"Switched to [bold green]{self.config.mode}[/bold green] mode.")
+                console.print(f"[bold red]Already in {self.config.mode} mode.[/bold red]")
+            else:
+                self.config.mode = self._MODE_COMMANDS_MAPPING[user_input]
+                console.print(f"Switched to [bold green]{self.config.mode}[/bold green] mode.")
+            return self.ask_user("[bold yellow]>[bold yellow]")
         return user_input
 
     def format_observation(self, actions, outputs) -> list[dict]:

@@ -28,6 +28,6 @@ env = LocalEnvironment()
 # agent = DefaultAgent(model, env)
 agent = InteractiveAgent(model, env)
 
-task = "写一个3层汉诺塔示例py文件"
-
+# task = "写一个打印HELLO WORLD的py文件"
+task = ""
 agent.run(task)

@@ -3,6 +3,8 @@ agent:
   whitelist: 
     - "ls .*"
     - "pwd"
+    - "python .*"
+    - "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
   mode: confirm
   only_one_task: false
   system_template: |

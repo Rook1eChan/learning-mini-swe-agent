@@ -18,7 +18,7 @@ git仓库已经创建完成并关联到github。只需要在根目录cmd输入".
 排除不需要上传的文件。
 
 #### config.yaml
-包括各种参数及prompt
+包括各种参数及prompt。
 
 #### llm.py
 实现各种厂商的模型调用类。使用chat方法对话。
@@ -32,7 +32,10 @@ LocalEnvironment: execute() 调用 _run() 执行bash，统一异常转结构化o
 _check_finished() 检测 COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT 则 raise Submitted 终止任务。
 
 #### run.py
-加载model、environment，组装到agent里。
+测试入口。加载model、environment，组装到agent里。
 
 #### exceptions.py
 报错类型。
+
+#### interactive.py
+具有交互能力的agent，由default升级而来。/y yolo模式，执行命令不需要用户许可；/c confirm模式，白名单之外的命令需要询问用户。only_one_task参数控制agent在执行完一个任务后是结束还是继续等待用户输入。
