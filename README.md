@@ -1,0 +1,1 @@
+https://minimal-agent.com/
