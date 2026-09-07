@@ -1,7 +1,7 @@
 from llm import BailianModel
 from environment import LocalEnvironment
 from default import DefaultAgent
-from interactive import InteractiveAgent
+from agent import InteractiveAgent
 
 BASH_TOOL = {
     "type": "function",
