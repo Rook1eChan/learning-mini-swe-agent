@@ -3,6 +3,7 @@
 
 # 文件结构说明
 
+```
 ├── update
 │       git仓库已经创建完成并关联到github。只需要在根目录cmd输入"./update"即可完成push。
 ├── .env
@@ -28,6 +29,7 @@
 │       报错类型。
 └── agent.py
         具有交互能力的agent，由default升级而来。/y yolo模式，执行命令不需要用户许可；/c confirm模式，白名单之外的命令需要询问用户。only_one_task参数控制agent在执行完一个任务后是结束还是继续等待用户输入。
+```
 
 # 代码梳理
 
