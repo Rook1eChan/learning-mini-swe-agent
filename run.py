@@ -25,7 +25,6 @@ model = BailianModel(tools=[BASH_TOOL])
 
 env = LocalEnvironment()
 
-# agent = DefaultAgent(model, env)
 agent = InteractiveAgent(model, env)
 
 # task = "写一个打印HELLO WORLD的py文件"

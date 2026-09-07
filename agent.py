@@ -122,7 +122,7 @@ class InteractiveAgent:
         }
         self.add_messages(message)
 
-        # 对LLM的回复做一系列format校验
+        # 对message做异常检验，并得到actions
         signal = None
         error = None
         actions = []
@@ -133,7 +133,7 @@ class InteractiveAgent:
             signal = "no_tool_call"
         else:
             for tc in tool_calls:
-                # 1. 校验工具名
+                # 1. 校验工具名，只有bash一种工具
                 func_name = tc["function"]["name"]
                 if func_name != "bash":
                     error = f"Unsupported tool: {func_name}."
@@ -182,8 +182,8 @@ class InteractiveAgent:
                 self.config.whitelist and all(any(re.match(r, c) for r in self.config.whitelist) for c in commands)
             ):
                 confirm_text = (
-                    f"[bold yellow]Execute {len(commands)} action(s)?[/] [bold yellow][green bold]Enter[/bold yellow] to confirm, "
-                    "[bold yellow]type [blue bold]comment[/bold yellow] to reject and give advice[/]"
+                    f"[bold yellow]Execute {len(commands)} action(s)? [bold yellow][bold green]Enter[/] to confirm, [/bold yellow]"
+                    "[bold yellow][blue bold]type comment[/] to reject and give advice[/bold yellow]\n"
                     "[bold yellow]>[/bold yellow] "
                 )
                 match user_input := self.ask_user(confirm_text).strip():
